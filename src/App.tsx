@@ -1,5 +1,5 @@
-import LandingPage from "./pages/LandingPage";
-
-const App = () => <LandingPage />;
+const App = () => {
+  return <div>App</div>;
+};
 
 export default App;
