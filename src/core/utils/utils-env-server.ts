@@ -17,13 +17,21 @@ const serverEnvSchema = z.object({
     .refine((value) => Buffer.byteLength(value) >= 32, {
       message: "JWT_ACCESS_SECRET_KEY must contain at least 32 bytes",
     }),
-  JWT_ACCESS_SECRET_KEY_EXPIRES_IN: z.coerce.number().default(900),
+  JWT_ACCESS_SECRET_KEY_EXPIRES_IN: z.coerce
+    .number()
+    .int()
+    .positive()
+    .default(900),
   JWT_REFRESH_SECRET_KEY: z
     .string()
     .refine((value) => Buffer.byteLength(value) >= 32, {
       message: "JWT_REFRESH_SECRET_KEY must contain at least 32 bytes",
     }),
-  JWT_REFRESH_SECRET_KEY_EXPIRES_IN: z.coerce.number().default(604800),
+  JWT_REFRESH_SECRET_KEY_EXPIRES_IN: z.coerce
+    .number()
+    .int()
+    .positive()
+    .default(604800),
 
   // Cookie
   COOKIE_SECRET: z.string().refine((value) => Buffer.byteLength(value) >= 32, {
