@@ -1,0 +1,6 @@
+.next
+node_modules
+pnpm-lock.yaml
+prisma/migrations
+docker-compose.yml
+# add your generated Prisma client folder here, if it lives in the repo
