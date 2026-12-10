@@ -36,7 +36,7 @@ export const signUp = async (input: CreateUserInput) => {
       return { user, tokens }
     })
   } catch (error) {
-    if (isUniqueConstraintError(error)) throw new AuthError("EMAIL_TAKEN", 409)
+    if (isUniqueConstraintError(error)) throw new AuthError("EMAIL_TAKEN")
     throw error
   }
 }

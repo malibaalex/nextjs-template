@@ -12,11 +12,11 @@ export const signIn = async (input: SignInInput) => {
     select: { ...publicUserSelect, password: true },
   })
 
-  if (!user) throw new AuthError("INVALID_CREDENTIALS", 401)
-  if (user.status !== "ACTIVE") throw new AuthError("ACCOUNT_DISABLED", 403)
+  if (!user) throw new AuthError("INVALID_CREDENTIALS")
+  if (user.status !== "ACTIVE") throw new AuthError("ACCOUNT_DISABLED")
 
   const validPassword = await verifyPassword(input.password, user.password)
-  if (!validPassword) throw new AuthError("INVALID_CREDENTIALS", 401)
+  if (!validPassword) throw new AuthError("INVALID_CREDENTIALS")
 
   const tokens = await issueTokens(user.id)
   await prisma.refreshToken.create({
@@ -28,6 +28,6 @@ export const signIn = async (input: SignInInput) => {
   })
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { password: password, ...publicUser } = user
+  const { password: _password, ...publicUser } = user
   return { user: publicUser, tokens }
 }

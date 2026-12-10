@@ -8,7 +8,7 @@ export const authenticatedUser = async (
   request: NextRequest,
 ): Promise<PublicUser> => {
   const token = getAccessToken(request)
-  if (!token) throw new AuthError("INVALID_CREDENTIALS", 401)
+  if (!token) throw new AuthError("INVALID_CREDENTIALS")
 
   return getCurrentUser(token)
 }

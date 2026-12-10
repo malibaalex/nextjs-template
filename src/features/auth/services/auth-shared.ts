@@ -1,17 +1,17 @@
 import "server-only"
 import { Prisma } from "@/generated/prisma/client"
+import { AppError } from "@/core/base/base-error"
+import {
+  AUTH_ERRORS,
+  type AuthErrorCode,
+  type AuthErrorKey,
+} from "@/features/auth/auth-constants"
 
-export class AuthError extends Error {
-  constructor(
-    public readonly code:
-      | "EMAIL_TAKEN"
-      | "INVALID_CREDENTIALS"
-      | "ACCOUNT_DISABLED"
-      | "INVALID_REFRESH",
-    public readonly status: 401 | 403 | 409,
-  ) {
-    super(code)
-    this.name = "AuthError"
+export class AuthError extends AppError {
+  declare public readonly code: AuthErrorCode
+
+  constructor(key: AuthErrorKey, customMessage?: string) {
+    super(AUTH_ERRORS[key], customMessage)
   }
 }
 

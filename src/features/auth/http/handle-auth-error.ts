@@ -1,46 +1,28 @@
 import "server-only"
-
-import { NextResponse } from "next/server"
+import { AppError, errorResponse, HTTP_STATUS } from "@/core/base/base-error"
 import { ValidationError } from "@/core/base/base-validator"
 import logger from "@/core/utils/utils-logger"
-import { AuthError } from "../services"
-
-const authErrorMessages: Record<AuthError["code"], string> = {
-  EMAIL_TAKEN: "An account with this email already exists",
-  INVALID_CREDENTIALS: "Invalid email or password",
-  ACCOUNT_DISABLED: "This account is not active",
-  INVALID_REFRESH: "Refresh token is invalid or expired",
-}
 
 export const handleAuthError = (error: unknown) => {
   if (error instanceof ValidationError) {
-    return NextResponse.json(
+    return errorResponse(
       {
-        error: {
-          code: "BAD_REQUEST",
-          message: error.message,
-          issues: error.issues,
-        },
+        code: "BAD_REQUEST",
+        message: error.message,
+        status: HTTP_STATUS.BAD_REQUEST,
       },
-      { status: 400 },
+      { issues: error.issues },
     )
   }
 
-  if (error instanceof AuthError) {
-    return NextResponse.json(
-      { error: { code: error.code, message: authErrorMessages[error.code] } },
-      { status: error.status },
-    )
+  if (error instanceof AppError) {
+    return errorResponse(error)
   }
 
   logger.error({ err: error }, "Unhandled authentication route error")
-  return NextResponse.json(
-    {
-      error: {
-        code: "INTERNAL_SERVER_ERROR",
-        message: "An unexpected error occurred",
-      },
-    },
-    { status: 500 },
-  )
+  return errorResponse({
+    code: "INTERNAL_SERVER_ERROR",
+    message: "An unexpected error occurred",
+    status: HTTP_STATUS.SERVER_ERROR,
+  })
 }

@@ -1,32 +1,26 @@
 import { NextResponse, type NextRequest } from "next/server"
+import { errorResponse, HTTP_STATUS } from "@/core/base/base-error"
+import { AUTH_ERRORS } from "@/features/auth/auth-constants"
 import {
   clearAuthCookies,
   REFRESH_COOKIE,
 } from "@/features/auth/primitives/auth-cookie"
+import { handleAuthError, hasTrustedOrigin } from "@/features/auth/http/index"
 import { signOut } from "@/features/auth/services/index"
-import { handleAuthError, hasTrustedOrigin } from "@/features/auth/auth-http"
 
 export const runtime = "nodejs"
 
 export const POST = async (request: NextRequest) => {
   try {
     if (!hasTrustedOrigin(request)) {
-      return NextResponse.json(
-        {
-          error: {
-            code: "FORBIDDEN",
-            message: "Request origin is not allowed",
-          },
-        },
-        { status: 403 },
-      )
+      return errorResponse(AUTH_ERRORS.FORBIDDEN)
     }
 
     const refreshToken = request.cookies.get(REFRESH_COOKIE)?.value
     await signOut(refreshToken)
     const response = NextResponse.json(
       { message: "signed out" },
-      { status: 200 },
+      { status: HTTP_STATUS.SUCCESS },
     )
     clearAuthCookies(response)
     return response

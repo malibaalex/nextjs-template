@@ -10,7 +10,7 @@ import { AuthError, publicUserSelect } from "./auth-shared"
 
 export const refreshSession = async (rawRefreshToken: string) => {
   const verified = await verifyRefreshToken(rawRefreshToken)
-  if (!verified) throw new AuthError("INVALID_REFRESH", 401)
+  if (!verified) throw new AuthError("INVALID_REFRESH")
 
   const tokenHash = hashRefreshToken(rawRefreshToken)
   const now = new Date()
@@ -45,6 +45,6 @@ export const refreshSession = async (rawRefreshToken: string) => {
     return { kind: "success" as const, user, tokens }
   })
 
-  if (result.kind !== "success") throw new AuthError("INVALID_REFRESH", 401)
+  if (result.kind !== "success") throw new AuthError("INVALID_REFRESH")
   return { user: result.user, tokens: result.tokens }
 }

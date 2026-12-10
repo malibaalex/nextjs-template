@@ -11,5 +11,5 @@ export const checkExistingEmail = async (email: string): Promise<void> => {
     select: { id: true },
   })
 
-  if (existing) throw new AuthError("EMAIL_TAKEN", 409)
+  if (existing) throw new AuthError("EMAIL_TAKEN")
 }
