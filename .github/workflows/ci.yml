@@ -1,0 +1,56 @@
+name: TEMPLATE_CI
+
+on:
+  push:
+    branches: [develop]
+  pull_request:
+    branches: [develop]
+  schedule:
+    - cron: "0 6 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      CI: true
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      APP_ORIGIN: http://localhost:3000
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/template_database?schema=public
+      JWT_ACCESS_SECRET_KEY: ci-access-secret-at-least-32-characters
+      JWT_ACCESS_SECRET_KEY_EXPIRES_IN: 900
+      JWT_REFRESH_SECRET_KEY: ci-refresh-secret-at-least-32-characters
+      JWT_REFRESH_SECRET_KEY_EXPIRES_IN: 604800
+      COOKIE_SECRET: ci-cookie-secret-at-least-32-characters
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm prisma:generate
+      - run: pnpm check
+      - run: pnpm build
+
+  security:
+    if: github.event_name != 'schedule' || github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm audit --audit-level high

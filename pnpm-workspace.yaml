@@ -4,3 +4,10 @@ allowBuilds:
   prisma: true
   sharp: false
   unrs-resolver: false
+
+overrides:
+  effect: ">=3.22.1 <4.0.0"
+  tar: ">=8.0.0"
+  minimatch: ">=11.0.8"
+  deepmerge-ts: ">=8.0.0"
+  mysql2: ">=3.22.0"
