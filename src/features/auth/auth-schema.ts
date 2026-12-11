@@ -6,7 +6,7 @@ export const userFields = {
     .max(254)
     .transform((value) => value.trim().toLowerCase()),
   fullName: z.string().trim().min(1).max(100),
-  password: z.string().min(12).max(128),
+  password: z.string().min(8).max(128),
   signInPassword: z.string().min(1).max(128),
 }
 

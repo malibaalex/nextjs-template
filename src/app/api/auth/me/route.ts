@@ -4,8 +4,6 @@ import { AUTH_ERRORS } from "@/features/auth/auth-constants"
 import { getAccessToken, handleAuthError } from "@/features/auth/http/index"
 import { getCurrentUser } from "@/features/auth/services/user-get-current"
 
-export const runtime = "nodejs"
-
 export const GET = async (request: NextRequest) => {
   try {
     const accessToken = getAccessToken(request)

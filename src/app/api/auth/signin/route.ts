@@ -1,31 +1,35 @@
 import { NextResponse, type NextRequest } from "next/server"
-import { HTTP_STATUS } from "@/core/base/base-error"
+import { errorResponse, HTTP_STATUS } from "@/core/base/base-error"
 import { parseJson } from "@/core/base/base-validator"
+import { AUTH_ERRORS } from "@/features/auth/auth-constants"
 import { userSchemas } from "@/features/auth/auth-schema"
 import {
   enforceAuthLimit,
   handleAuthError,
+  hasTrustedOrigin,
   rateLimitResponse,
 } from "@/features/auth/http/index"
 import { setAuthCookies } from "@/features/auth/primitives/auth-cookie"
-import { signUp } from "@/features/auth/services/index"
-
-export const runtime = "nodejs"
+import { signIn } from "@/features/auth/services/index"
 
 export const POST = async (request: NextRequest) => {
   try {
-    const ipLimit = enforceAuthLimit(request, "signup")
+    if (!hasTrustedOrigin(request)) {
+      return errorResponse(AUTH_ERRORS.FORBIDDEN)
+    }
+
+    const ipLimit = enforceAuthLimit(request, "signin")
     if (!ipLimit.allowed) return rateLimitResponse(ipLimit.retryAfterSeconds)
 
-    const input = await parseJson(request, userSchemas.create)
-    const identityLimit = enforceAuthLimit(request, "signup", input.email)
+    const input = await parseJson(request, userSchemas.signin)
+    const identityLimit = enforceAuthLimit(request, "signin", input.email)
     if (!identityLimit.allowed)
       return rateLimitResponse(identityLimit.retryAfterSeconds)
 
-    const { user, tokens } = await signUp(input)
+    const { user, tokens } = await signIn(input)
     const response = NextResponse.json(
       { data: user },
-      { status: HTTP_STATUS.CREATED },
+      { status: HTTP_STATUS.SUCCESS },
     )
     setAuthCookies(response, tokens)
     return response
